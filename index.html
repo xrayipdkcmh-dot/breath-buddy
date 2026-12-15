@@ -282,7 +282,7 @@ function render(){
   document.querySelectorAll('.sens').forEach(b=>{b.setAttribute('aria-pressed',S.sensor);b.setAttribute('aria-label',t('sensor'))});
   pickVoice();
 }
-document.querySelectorAll('.sens').forEach(b=>b.onclick=()=>{S.sensor=!S.sensor;save();document.querySelectorAll('.sens').forEach(x=>x.setAttribute('aria-pressed',S.sensor))});
+document.querySelectorAll('.sens').forEach(b=>b.onclick=()=>{S.sensor=!S.sensor;save();if(S.sensor)PhoneSrc.ask();document.querySelectorAll('.sens').forEach(x=>x.setAttribute('aria-pressed',S.sensor))});
 const sel=$('#lang');
 sel.innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');
 sel.value=S.lang;sel.onchange=()=>{S.lang=sel.value;save();render()};
@@ -302,6 +302,10 @@ function audio(){
   if(ac&&ac.state!=='running')ac.resume().catch(()=>{});
   return ac;
 }
+// iOS can suspend audio after a system popup or call; bring it back, and on any tap during a session
+function wakeAudio(){try{if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(run&&window.__keep&&window.__keep.paused)window.__keep.play().catch(()=>{})}catch(e){}}
+['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(run)wakeAudio()},true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAudio()});
 function tone(f,dur=.35,vol=.25,type='sine',f2){
   if(!ac)return;const t0=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
@@ -310,7 +314,7 @@ function tone(f,dur=.35,vol=.25,type='sine',f2){
 }
 function scanStart(dur){
   scanStop();if(!ac||S.machine==='off'||dur<=0)return;
-  if(ac.state!=='running')ac.resume().catch(()=>{});
+  wakeAudio();
   const t0=ac.currentTime;scanBus=ac.createGain();scanBus.gain.setValueAtTime(0,t0);scanBus.gain.linearRampToValueAtTime(1,t0+.15);scanBus.gain.setValueAtTime(1,t0+Math.max(.16,dur-.15));scanBus.gain.linearRampToValueAtTime(0,t0+dur);scanBus.connect(master);const nodes=[];
   if(S.machine==='mri'){
     const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
@@ -388,8 +392,10 @@ const Sens={buf:null,lp:null,lpT:0,last:0,w0:0,got:false,
     this.buf.push([+((tm-this.w0)/1000).toFixed(2),+now().toFixed(2),run.paused||run.waiting?1:0,...this.lp.map(x=>+x.toFixed(4))])}};
 const PhoneSrc={
   h(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;Sens.push([g.x,g.y,g.z])},
-  ask(){ // iOS asks for permission, which only works inside a tap
-    try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')return DeviceMotionEvent.requestPermission().then(r=>r==='granted',()=>false)}catch(e){return Promise.resolve(false)}
+  ok:false,
+  ask(){ // iOS asks for permission, which only works inside a tap. Asked when the switch is turned on, so starting a session shows no popup
+    if(PhoneSrc.ok)return Promise.resolve(true);
+    try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')return DeviceMotionEvent.requestPermission().then(r=>(PhoneSrc.ok=r==='granted'),()=>false)}catch(e){return Promise.resolve(false)}
     return Promise.resolve(typeof DeviceMotionEvent!=='undefined')},
   start(){window.addEventListener('devicemotion',PhoneSrc.h)},
   stop(){window.removeEventListener('devicemotion',PhoneSrc.h)}};
@@ -501,7 +507,7 @@ function start(kind){
   rec=S.sensor;live=null;liveMsg='';Sens.buf=null;PhoneSrc.stop();
   if(rec){Sens.begin();const tok=Sens.buf;PhoneSrc.ask().then(ok=>{if(Sens.buf!==tok)return;
     if(!ok){liveMsg=t('denied');Sens.buf=null;return}
-    PhoneSrc.start();setTimeout(()=>{if(Sens.buf===tok&&!Sens.got){liveMsg=t('noSensor');Sens.buf=null;PhoneSrc.stop()}},2500)})}
+    wakeAudio();PhoneSrc.start();setTimeout(()=>{if(Sens.buf===tok&&!Sens.got){liveMsg=t('noSensor');Sens.buf=null;PhoneSrc.stop()}},2500)})}
   const L=kind==='hold'?holdProgram():paceProgram(),total=prep(L);
   run={kind,L,total,t0:performance.now(),paused:0,idx:-1,raf:0};
   const p=PATS.find(x=>x.id===S.pat);
