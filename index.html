@@ -367,7 +367,7 @@ function holdProgram(){
 }
 function paceProgram(){
   if(S.sensor){const R=g=>Object.assign(g,{round:1});
-    return [R(Object.assign(sg('rest',8,.15,.15,'place','sPlace'),{amp:.4})),R(sg('in',3.5,.15,.95,'in','sIn',false,'up')),R(sg('out',4,.95,.15,'out','sOut',false,'down')),
+    return [R(Object.assign(sg('rest',8,.15,.15,'place','sPlace'),{amp:.4})),...[0,1].flatMap(()=>[R(sg('in',3.5,.15,.95,'in','sIn',false,'up')),R(sg('out',4,.95,.15,'out','sOut',false,'down'))]),
       R(Object.assign(sg('rest',20,.15,.15,'base','sBase'),{amp:.4})),R(Object.assign(sg('trig',S.mins*120+30,.55,.55,'normal','sTrig'),{trig:true}))]}
   const c=60/S.rate,n=Math.round(S.mins*60/c),pk=.7,ti=c*.42-pk/2,te=c-ti-pk,L=[...(S.sensor?[Object.assign(sg('rest',8,.3,.3,'place','sPlace'),{round:1}),Object.assign(sg('rest',15,.3,.3,'base','sBase'),{round:1})]:[]),Object.assign(sg('rest',4,.3,.3,'prep','sPace'),{round:1})];
   for(let i=0;i<n;i++){const R=i+1;L.push(Object.assign(sg('in',ti,.15,.95,'in','',false,'up'),{round:R}),Object.assign(sg('hold',pk,.95,.95,'peak','',true,'peak'),{round:R}),Object.assign(sg('out',te,.95,.15,'out','',false,'down'),{round:R}))}
