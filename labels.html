@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Breath Buddy · ให้ทีมตัดสินกราฟกลั้นใจ</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#fdeef3;--soft2:#fbe1ea;--pink:#e8588a;--rose:#c2185b;--ink:#3b2430;--mute:#8a6878;--line:#f3d3df}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,"Noto Sans Thai","Noto Sans",system-ui,sans-serif;padding:20px 16px 120px;max-width:640px;margin:0 auto}
+h1{font-size:22px;line-height:1.3;margin-bottom:8px}
+.lead{color:var(--mute);font-size:15px;margin-bottom:14px}
+.legend{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:18px}
+.legend div{display:flex;align-items:center;gap:8px;margin:3px 0}
+.sw{flex:none;width:26px;height:10px;border-radius:3px}
+.card{border:1.5px solid var(--line);border-radius:20px;padding:14px;margin-bottom:16px}
+.card.done{border-color:#9bd0b0}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.ch strong{font-size:17px}
+.mode{font-size:13px;color:var(--rose);background:var(--soft);border-radius:12px;padding:2px 10px;white-space:nowrap}
+svg{display:block;width:100%;height:auto;background:var(--soft);border-radius:14px}
+.q{margin-top:12px}
+.q>span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:22px;cursor:pointer;font-size:15px}
+.opts input{accent-color:var(--pink);width:18px;height:18px}
+.opts label:has(input:checked){background:var(--soft);border-color:var(--pink);font-weight:600}
+textarea,input[type=text]{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink)}
+textarea{min-height:44px;resize:vertical}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}
+.bar button{min-height:48px;border:0;border-radius:24px;background:var(--pink);color:#fff;font:inherit;font-weight:600;padding:0 22px}
+.bar .cnt{font-size:14px;color:var(--mute)}
+#out{margin-top:10px;font-size:13px;min-height:160px;display:none}
+.who{margin-bottom:18px}
+.who span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+</style>
+</head>
+<body>
+<h1>ให้ทีมตัดสิน: จังหวะหยุดกลั้นใจ</h1>
+<p class="lead">มีกราฟจำลอง 26 แบบ ดูแต่ละกราฟแล้วเลือกคำตอบเหมือนตอนอ่านกราฟคนไข้จริง เลือกได้มากกว่า 1 ประเภท ทำเสร็จแล้วกด "คัดลอกผล" แล้ววางส่งกลับในแชทได้เลย ระบบจำคำตอบไว้ในเครื่องนี้ ปิดแล้วกลับมาทำต่อได้</p>
+<div class="legend">
+  <div><span class="sw" style="background:#f5c3d4"></span>ช่วงกลั้นใจ (ช่วงเก็บภาพ 15 วินาที)</div>
+  <div><span class="sw" style="background:#7a3a5a;height:3px"></span>การหายใจที่วัดได้ (ขึ้น = หายใจเข้า, ลง = หายใจออก)</div>
+  <div><span class="sw" style="background:repeating-linear-gradient(90deg,#e8588a 0 5px,transparent 5px 9px);height:3px"></span>ตำแหน่งกลั้นใจตอนเก็บ baseline</div>
+  <div><span class="sw" style="background:repeating-linear-gradient(90deg,#c9a9b8 0 2px,transparent 2px 5px);height:2px"></span>หายใจเข้าปกติ / หายใจออกปกติ</div>
+</div>
+<div class="who"><span>ชื่อผู้ตัดสิน (ไม่บังคับ)</span><input type="text" id="who" autocomplete="name"></div>
+<div id="list"></div>
+<textarea id="out" readonly></textarea>
+<div class="bar"><span class="cnt" id="cnt"></span><button id="copy">คัดลอกผล</button></div>
+<script>
+function judgeHold(Xs,U,o){
+  const m=U.length,cl=x=>Math.max(0,Math.min(1,x)),nz=o.nz||0,mu=U.reduce((x,y)=>x+y,0)/m;
+  // up-and-down breathing = what is left after taking off a ~4 s centred average (a slow drift leaves almost nothing);
+  // a moment counts as breathing when that rises and falls by 0.3 of a normal breath or more within 3 s around it
+  const res=U.map((u,j)=>{let a=0,c=0;for(let q=Math.max(0,j-40);q<=Math.min(m-1,j+40);q++){a+=U[q];c++}return u-a/c});
+  const wavy=res.map((_,j)=>{let lo=9,hi=-9;for(let q=Math.max(0,j-30);q<=Math.min(m-1,j+30);q++){lo=Math.min(lo,res[q]);hi=Math.max(hi,res[q])}return hi-lo-2*nz>=.3});
+  const wf=wavy.filter(Boolean).length/m;
+  // held part = the longest unbroken stretch where the belly stayed within a narrow band
+  const tol=.12+nz;let best=0,fi=0,la=0;for(let j=0;j<m&&m-j>best;j++){let lo=U[j],hi=U[j],q=j;while(q+1<m){const u=U[q+1];if(Math.max(hi,u)-Math.min(lo,u)>tol)break;lo=Math.min(lo,u);hi=Math.max(hi,u);q++}if(q-j+1>best){best=q-j+1;fi=j;la=q}}
+  let hl=0;for(let j=fi;j<=la;j++)hl+=U[j];hl/=best;
+  let set=0;for(let j=0;j<fi;j++)if(Xs[j]-Xs[0]<1)set++; // settling into the hold in the first second is not counted against it
+  const frac=(best+set)/m;
+  // not held = breathing waves all through, or for 80% or more of the hold
+  const none=wf>=.8;
+  const still=none?0:Math.round(100*cl(frac/.9));
+  const st=U.filter((_,j)=>Xs[j]-Xs[0]<1).sort((x,y)=>x-y),u0=st.length?st[st.length>>1]:U[0]; // where the hold began decides the phase and 'too deep'
+  const up=(none?mu:u0)>=.5,modeOk=up===o.wantUp,d=o.uB==null?0:hl-o.uB,d0=o.uB==null?0:u0-o.uB;
+  const pos=none||!modeOk?0:Math.round(100*cl(1-(Math.abs(d)-.2)/.4));
+  const deep=!none&&(!modeOk?(up&&u0>1.25)||(!up&&u0<-.25):(o.wantUp?d0>.2:d0<-.2));
+  // air leaked = still at first, then the line drifts up or down, or goes back to breathing waves
+  const tail=U.slice(-10),tm=tail.reduce((x,y)=>x+y,0)/tail.length;
+  const leak=!none&&Xs[m-1]-Xs[la]>=1&&(Math.abs(tm-hl)>tol/2||wavy.slice(la+1).filter(Boolean).length>=20);
+  const eff=Math.round(.5*still+.5*pos);
+  return {still,pos,none,up,modeOk,deep,leak,eff};
+}
+
+// scenarios in breath units: 0 = normal end of breathing out, 1 = normal end of breathing in; t = seconds into the 15 s hold
+const HOLD=15,ramp=(t,a,b,y0,y1)=>t<=a?y0:t>=b?y1:y0+(y1-y0)*(t-a)/(b-a),wave=(t,ph)=>.5-.5*Math.cos(2*Math.PI*(t+ph)/4);
+const SC=[
+ {id:'A',m:'out',f:t=>0},
+ {id:'B',m:'out',f:t=>-.15},
+ {id:'C',m:'out',f:t=>-.4},
+ {id:'D',m:'out',f:t=>-.8},
+ {id:'E',m:'out',f:t=>.35},
+ {id:'F',m:'out',f:t=>1},
+ {id:'G',m:'out',f:t=>1.6},
+ {id:'H',m:'out',f:t=>ramp(t,7,15,0,.5)},
+ {id:'I',m:'out',f:t=>ramp(t,7,15,0,-.4)},
+ {id:'J',m:'out',f:t=>t<10?0:wave(t-10,0)},
+ {id:'K',m:'out',f:t=>t<4?0:wave(t-4,0)},
+ {id:'L',m:'out',f:t=>t<2?0:wave(t-2,0)},
+ {id:'M',m:'out',f:t=>wave(t,0)},
+ {id:'N',m:'out',f:t=>.18*(1-Math.cos(2*Math.PI*t/4))},
+ {id:'O',m:'out',f:t=>ramp(t,0,15,0,.6)},
+ {id:'P',m:'out',f:t=>ramp(t,0,2.5,.25,-.15)},
+ {id:'Q',m:'out',f:t=>ramp(t,7,8,0,.3)},
+ {id:'R',m:'out',f:t=>t>8&&t<8.8?.45*Math.sin(Math.PI*(t-8)/.8):0},
+ {id:'S',m:'out',f:t=>.04*Math.sin(2*Math.PI*t*1.1)},
+ {id:'T',m:'out',f:t=>ramp(t,8,15,-.5,0)},
+ {id:'U',m:'out',f:t=>t<9?0:ramp(t,9,12,0,.35)+(t>12?.35*(.5-.5*Math.cos(2*Math.PI*(t-12)/4)):0)},
+ {id:'V',m:'in',f:t=>1},
+ {id:'W',m:'in',f:t=>ramp(t,6,15,1,.5)},
+ {id:'X',m:'in',f:t=>0},
+ {id:'Y',m:'in',f:t=>1.5},
+ {id:'Z',m:'in',f:t=>t<5?1:wave(t-5,2)}
+];
+// pseudo-random sensor noise, same every time
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5;
+function series(sc){
+  const pre=sc.m==='out'?0:2,out=[];let nz=0;
+  for(let i=-6*20;i<=(HOLD+4)*20;i++){const t=i/20;let u;
+    if(t<0){u=wave(t,pre);const h0=sc.f(0);if(t>-1.2)u=u+(h0-u)*(t+1.2)/1.2}
+    else if(t<=HOLD)u=sc.f(t);
+    else{const h1=sc.f(HOLD),w=wave(t-HOLD,sc.m==='out'?0:2);u=t<HOLD+1.5?h1+(w-h1)*(t-HOLD)/1.5:w}
+    nz+=(rnd()*.05-nz)*.3;out.push([t,u+nz])}
+  return out}
+function svg(sc,pts){
+  const W=360,H=170,x=t=>8+(t+6)/(HOLD+10)*(W-16),lo=-1.1,hi=1.9,y=u=>H-14-(u-lo)/(hi-lo)*(H-28);
+  const uB=sc.m==='out'?0:1;let d='';pts.forEach(([t,u],i)=>d+=(i?'L':'M')+x(t).toFixed(1)+' '+y(u).toFixed(1));
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟการหายใจ">
+<rect x="${x(0)}" y="6" width="${x(HOLD)-x(0)}" height="${H-12}" fill="#f5c3d4" rx="6"/>
+<line x1="8" x2="${W-8}" y1="${y(1)}" y2="${y(1)}" stroke="#c9a9b8" stroke-dasharray="2 3"/><text x="${W-10}" y="${y(1)-4}" font-size="10" fill="#8a6878" text-anchor="end">หายใจเข้าปกติ</text>
+<line x1="8" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="#c9a9b8" stroke-dasharray="2 3"/><text x="${W-10}" y="${y(0)+12}" font-size="10" fill="#8a6878" text-anchor="end">หายใจออกปกติ</text>
+<line x1="${x(0)}" x2="${x(HOLD)}" y1="${y(uB)}" y2="${y(uB)}" stroke="#e8588a" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="${d}" fill="none" stroke="#7a3a5a" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="${x(0)+4}" y="${H-10}" font-size="10" fill="#8a6878">เริ่มกลั้น</text><text x="${x(HOLD)-4}" y="${H-10}" font-size="10" fill="#8a6878" text-anchor="end">15 วินาที</text>
+</svg>`}
+// what the app reports today, for comparing with the team's answers
+function appSays(sc,pts){
+  const Xs=[],U=[];for(const [t,u] of pts)if(t>=.6&&t<=HOLD-.2){Xs.push(t);U.push(u)}
+  const s10=U.map((_,j)=>{let a=0,c=0;for(let q=Math.max(0,j-9);q<=j;q++){a+=U[q];c++}return a/c});
+  const J=judgeHold(Xs,s10,{nz:.02,uB:sc.m==='out'?0:1,wantUp:sc.m==='in'});
+  return (J.none?'ไม่':J.up?'เข้า':'ออก')+(J.deep?'+ลึก':'')+(J.leak?'+ผ่อน':'')+` ${J.still}/${J.pos}`}
+const KEY='bb.labels',ans=JSON.parse(localStorage.getItem(KEY)||'{}');
+const who=document.getElementById('who');who.value=localStorage.getItem(KEY+'.who')||'';who.oninput=()=>localStorage.setItem(KEY+'.who',who.value);
+const PH=[['in','หายใจเข้า'],['out','หายใจออก'],['none','ไม่กลั้นใจ']];
+document.getElementById('list').innerHTML=SC.map((sc,i)=>{sc.n=i+1;sc.pts=series(sc);sc.app=appSays(sc,sc.pts);const a=ans[sc.id]||{};
+  return `<div class="card" id="c${sc.id}"><div class="ch"><strong>กราฟที่ ${sc.n}</strong><span class="mode">โหมด ${sc.m==='out'?'หายใจออก กลั้นใจ':'หายใจเข้า กลั้นใจ'}</span></div>${svg(sc,sc.pts)}
+<div class="q"><span>1. จังหวะหยุดกลั้นใจ</span><div class="opts">${PH.map(([v,l])=>`<label><input type="radio" name="p${sc.id}" value="${v}"${a.p===v?' checked':''}>${l}</label>`).join('')}</div></div>
+<div class="q"><span>2–3. เพิ่มเติม (เลือกได้มากกว่า 1 หรือไม่เลือก)</span><div class="opts"><label><input type="checkbox" name="d${sc.id}"${a.d?' checked':''}>ลึกเกินไป</label><label><input type="checkbox" name="l${sc.id}"${a.l?' checked':''}>แอบผ่อนลมหายใจ</label></div></div>
+<div class="q"><span>หมายเหตุ (ไม่บังคับ)</span><textarea name="n${sc.id}" rows="1">${(a.n||'').replace(/</g,'&lt;')}</textarea></div></div>`}).join('');
+function read(){for(const sc of SC){const c=document.getElementById('c'+sc.id),p=c.querySelector(`[name=p${sc.id}]:checked`);
+  ans[sc.id]={p:p?p.value:'',d:c.querySelector(`[name=d${sc.id}]`).checked,l:c.querySelector(`[name=l${sc.id}]`).checked,n:c.querySelector(`[name=n${sc.id}]`).value.trim()};c.classList.toggle('done',!!ans[sc.id].p)}
+  localStorage.setItem(KEY,JSON.stringify(ans));const k=SC.filter(s=>ans[s.id].p).length;document.getElementById('cnt').textContent=`ตอบแล้ว ${k} / ${SC.length}`}
+document.getElementById('list').addEventListener('input',read);read();
+document.getElementById('copy').onclick=async()=>{read();
+  const L=SC.map(sc=>{const a=ans[sc.id],p=(PH.find(x=>x[0]===a.p)||[,'—'])[1];return `${sc.n}${sc.id}: ${p}${a.d?' + ลึกเกินไป':''}${a.l?' + แอบผ่อนลมหายใจ':''}${a.n?' ('+a.n+')':''}  [แอพ: ${sc.app}]`});
+  const txt=`ผลตัดสินกราฟกลั้นใจ${who.value?' โดย '+who.value:''}\n`+L.join('\n'),o=document.getElementById('out');o.value=txt;o.style.display='block';
+  try{await navigator.clipboard.writeText(txt);document.getElementById('copy').textContent='คัดลอกแล้ว ✓'}catch(e){o.select();document.getElementById('copy').textContent='กดค้างที่กล่องเพื่อคัดลอก'}
+  setTimeout(()=>document.getElementById('copy').textContent='คัดลอกผล',2500)};
+</script>
+</body>
+</html>
