@@ -493,28 +493,31 @@ function calibrate(rows,L){
 }
 // one breath-hold judged in breath units (U: 0 = normal end of breathing out, 1 = normal end of breathing in, from the baseline)
 // returns stillness %, same-position %, and the held phase report: in/out/not held, too deep, air leaked
-function judgeHold(Xs,U,o){
+function judgeHold(Xs,U,o){ // rules set from the team's answers on labels.html (2026-12-16)
   const m=U.length,cl=x=>Math.max(0,Math.min(1,x)),nz=o.nz||0,mu=U.reduce((x,y)=>x+y,0)/m;
-  // up-and-down breathing = what is left after taking off a ~4 s centred average (a slow drift leaves almost nothing);
-  // a moment counts as breathing when that rises and falls by 0.3 of a normal breath or more within 3 s around it
+  // movement = what is left after taking off a ~4 s centred average (a slow drift leaves almost nothing), measured as its rise-and-fall within 3 s around each moment
   const res=U.map((u,j)=>{let a=0,c=0;for(let q=Math.max(0,j-40);q<=Math.min(m-1,j+40);q++){a+=U[q];c++}return u-a/c});
-  const wavy=res.map((_,j)=>{let lo=9,hi=-9;for(let q=Math.max(0,j-30);q<=Math.min(m-1,j+30);q++){lo=Math.min(lo,res[q]);hi=Math.max(hi,res[q])}return hi-lo-2*nz>=.3});
-  const wf=wavy.filter(Boolean).length/m;
+  const lr=res.map((_,j)=>{let lo=9,hi=-9;for(let q=Math.max(0,j-30);q<=Math.min(m-1,j+30);q++){lo=Math.min(lo,res[q]);hi=Math.max(hi,res[q])}return hi-lo-2*nz});
+  const wavy=lr.map(x=>x>=.2),wf=wavy.filter(Boolean).length/m; // breathing waves: 0.2 of a normal breath or more
+  const jf=lr.filter(x=>x>=.01).length/m; // small trembling the team still reads as air leaking
   // held part = the longest unbroken stretch where the belly stayed within a narrow band
   const tol=.12+nz;let best=0,fi=0,la=0;for(let j=0;j<m&&m-j>best;j++){let lo=U[j],hi=U[j],q=j;while(q+1<m){const u=U[q+1];if(Math.max(hi,u)-Math.min(lo,u)>tol)break;lo=Math.min(lo,u);hi=Math.max(hi,u);q++}if(q-j+1>best){best=q-j+1;fi=j;la=q}}
   let hl=0;for(let j=fi;j<=la;j++)hl+=U[j];hl/=best;
   let set=0;for(let j=0;j<fi;j++)if(Xs[j]-Xs[0]<1)set++; // settling into the hold in the first second is not counted against it
   const frac=(best+set)/m;
-  // not held = breathing waves all through, or for 80% or more of the hold
-  const none=wf>=.8;
-  const still=none?0:Math.round(100*cl(frac/.9));
+  // not held = breathing waves all through, or for 80% or more of the hold, with no wave-free spell longer than ~1 s
+  let run=0,rb=0;for(const w of wavy){run=w?0:run+1;rb=Math.max(rb,run)}
+  const none=wf>=.8&&rb<.08*m;
+  const still=none?0:Math.round(100*cl(frac/.9)*(1-.5*jf));
   const st=U.filter((_,j)=>Xs[j]-Xs[0]<1).sort((x,y)=>x-y),u0=st.length?st[st.length>>1]:U[0]; // where the hold began decides the phase and 'too deep'
   const up=(none?mu:u0)>=.5,modeOk=up===o.wantUp,d=o.uB==null?0:hl-o.uB,d0=o.uB==null?0:u0-o.uB;
-  const pos=none||!modeOk?0:Math.round(100*cl(1-(Math.abs(d)-.2)/.4));
-  const deep=!none&&(!modeOk?(up&&u0>1.25)||(!up&&u0<-.25):(o.wantUp?d0>.2:d0<-.2));
-  // air leaked = still at first, then the line drifts up or down, or goes back to breathing waves
+  // same position: 100% within 0.05 of a normal breath from the baseline hold, 0% at 0.6
+  const pos=none||!modeOk?0:Math.round(100*cl(1-(Math.abs(d)-.05)/.55));
+  // too deep: past the baseline by 0.2 of a breath; held on the wrong side, reaching 3/4 of a normal breath that way counts as too deep
+  const deep=!none&&(!modeOk?(up?u0>.75:u0<.25):(o.wantUp?d0>.2:d0<-.2));
+  // air leaked = still at first, then the line drifts up or down, goes back to breathing waves, or keeps trembling
   const tail=U.slice(-10),tm=tail.reduce((x,y)=>x+y,0)/tail.length;
-  const leak=!none&&Xs[m-1]-Xs[la]>=1&&(Math.abs(tm-hl)>tol/2||wavy.slice(la+1).filter(Boolean).length>=20);
+  const leak=!none&&((Xs[m-1]-Xs[la]>=1&&(Math.abs(tm-hl)>tol/2||wavy.slice(la+1).filter(Boolean).length>=20))||jf>=.5);
   const eff=Math.round(.5*still+.5*pos);
   return {still,pos,none,up,modeOk,deep,leak,eff};
 }
