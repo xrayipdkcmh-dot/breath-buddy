@@ -902,7 +902,7 @@ function loop(){
   run.raf=requestAnimationFrame(loop);
 }
 // respiratory trigger: image at the top of each breath that matches the baseline rhythm and depth
-const PKW=.1; // accepted window: breath top within ±10% of one normal breath from the baseline top height
+const PKW=.15; // accepted window 30%: breath top within ±15% of one normal breath from the baseline top height
 function trigStep(s,tt){
   const d=run.det,say2=(k,cls,dur=2.5)=>{run.tmsg={k,cls,until:tt+dur}};
   const take=at=>{s.caps.push({t:+at.toFixed(2),ok:true,z:+d.max.toFixed(2)});scanStart(.8);run.capUntil=tt+.8;say2('okCap','ok',1.5);
