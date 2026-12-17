@@ -1,0 +1,3 @@
+Third-party libraries used by mode 2 (two phones):
+- peerjs.min.js: PeerJS 1.5.5, MIT License, https://github.com/peers/peerjs
+- qrcode.js: QR Code Generator 2.0.4 by Kazuhiko Arase, MIT License, https://github.com/kazuhikoarase/qrcode-generator
