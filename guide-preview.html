@@ -51,15 +51,21 @@ function lying(o={}){
   return S('0 4 320 138',g);
 }
 // belly from above with the phone over the navel
-function topView(){
-  return S('0 0 320 150',`<path d="M60 20c40-8 160-8 200 0c10 30 10 80 0 110c-40 8-160 8-200 0c-10-30-10-80 0-110z" fill="${SOFT}"/>
-<path d="M60 20c-8-6-20-8-34-6M260 20c8-6 20-8 34-6M60 130c-8 6-20 8-34 6M260 130c8 6 20 8 34 6"/>
-<text x="38" y="80" font-size="15" fill="#8a6878" stroke="none" text-anchor="middle">หัว</text><text x="285" y="80" font-size="15" fill="#8a6878" stroke="none" text-anchor="middle">ขา</text>
-<rect x="134" y="44" width="52" height="92" rx="9" transform="rotate(-90 160 90)" fill="#fff"/>
-<rect x="141" y="52" width="38" height="76" rx="4" transform="rotate(-90 160 90)" fill="${SOFT}" stroke="${PINK}" stroke-width="1.6"/>
-<circle cx="160" cy="90" r="4" fill="${INK}" stroke="none"/>
-<path d="M160 90m-14 0a14 14 0 1 0 28 0a14 14 0 1 0-28 0" stroke="${PINK}" stroke-dasharray="3 4"/>
-<path d="M214 30l-36 46" stroke="${PINK}" stroke-width="2"/><text x="218" y="26" font-size="16" font-weight="700" fill="${PINK}" stroke="none">สะดือ</text>`)
+function topView(){ // whole patient seen from above, head left, phone over the navel
+  return S('0 0 320 150',`<rect x="6" y="8" width="308" height="134" rx="12" fill="${SOFT}" stroke="none"/>
+<rect x="14" y="44" width="40" height="62" rx="14" fill="#fff"/>
+<rect x="182" y="51" width="108" height="23" rx="11" fill="#fff"/><rect x="182" y="76" width="108" height="23" rx="11" fill="#fff"/>
+<ellipse cx="297" cy="62" rx="8" ry="9" fill="#fff"/><ellipse cx="297" cy="88" rx="8" ry="9" fill="#fff"/>
+<path d="M72 50C72 36 78 30 88 30H170a7 7 0 0 1 0 14H96Z" fill="#fff"/><path d="M72 100C72 114 78 120 88 120H170a7 7 0 0 0 0-14H96Z" fill="#fff"/>
+<circle cx="176" cy="37" r="7" fill="#fff"/><circle cx="176" cy="113" r="7" fill="#fff"/>
+<path d="M66 54C66 44 72 40 82 40L150 46C166 48 176 46 186 50L186 100C176 104 166 102 150 104L82 110C72 110 66 106 66 96Z" fill="#fff"/>
+<rect x="54" y="68" width="14" height="14" rx="3" fill="#fff"/>
+<ellipse cx="40" cy="75" rx="18" ry="16" fill="#fff"/>
+<path d="M30 61C24 66 22 84 30 89C26 80 26 70 30 61Z" fill="${INK}"/><path d="M30 61C34 58 38 58 40 59M30 89C34 92 38 92 40 91"/>
+<path d="M46 68c2 1.5 2 4 0 5.5M46 77c2 1.5 2 4 0 5.5" stroke-width="1.8"/><path d="M54 73c1 1.5 1 3 0 4" stroke-width="1.8"/>
+<rect x="114" y="61" width="52" height="28" rx="6" fill="#fff"/><rect x="119" y="65" width="42" height="20" rx="3" fill="${SOFT}" stroke="${PINK}" stroke-width="1.6"/>
+<circle cx="140" cy="75" r="3.2" fill="${INK}" stroke="none"/><circle cx="140" cy="75" r="10" stroke="${PINK}" stroke-dasharray="3 3"/>
+<path d="M150 66L206 22" stroke="${PINK}" stroke-width="2"/><text x="210" y="24" font-size="15" font-weight="700" fill="${PINK}" stroke="none">สะดือ</text>`)
 }
 function phoneAllow(){
   return S('0 0 320 150',`<rect x="112" y="6" width="96" height="140" rx="14" fill="#fff"/><path d="M146 14h28"/>
@@ -110,7 +116,7 @@ const P=(n,svg,c,s,w)=>`<div class="p${w?' w':''}"><span class="n">${n}</span>${
 const common=[
  [lying(),'นอนหงายบนที่นอนราบ','หนุนหมอนเตี้ย ตัวตรง'],
  [topView(),'วางมือถือหงายจอ ไว้กลางท้อง','วางตรงสะดือ ให้เครื่องวางราบ'],
- [lying({phone:1,hand:1}),'ปล่อยมือไว้ข้างตัว','ไม่ต้องจับมือถือ ให้ท้องพามือถือขยับเอง'],
+ [lying({phone:1,hand:1}),'ปล่อยมือไว้ข้างตัว ไม่ต้องจับมือถือ','ให้มือถือขยับขึ้น-ลงเองบนหน้าท้อง'],
  [phoneAllow(),'เปิดเสียง ฟังเสียงบอก','ครั้งแรกกด "อนุญาต" ให้ใช้เซนเซอร์'],
 ];
 const hold=[...common,
@@ -118,7 +124,7 @@ const hold=[...common,
  [graph('hold'),'กลั้นนิ่ง ตำแหน่งเดิมทุกรอบ','หายใจลึกปกติ กลั้นจนได้ยินว่าหายใจได้ ไม่แอบผ่อนลม'],
  [result('hold'),'ดูผลแต่ละรอบที่ "ประวัติการฝึก"','',1]];
 const pace=[...common,
- [lying({phone:1,arrows:1,x2:1,big:1}),'หายใจเข้า-ออกตามเสียง 2 ครั้ง','ลึกปกติ ไม่ต้องหายใจลึก'],
+ [lying({phone:1,arrows:1,x2:1,big:1}),'หายใจเข้า-ออกปกติตามเสียง 2 ครั้ง','หายใจเข้า-ออกปกติ ไม่ต้องหายใจลึก เพื่อเป็นค่าอ้างอิง'],
  [graph('base'),'หายใจปกติ 20 วินาที','แอพจำจังหวะและความลึกของคุณ'],
  [graph('trig'),'หายใจแบบเดิมต่อไป','แอพเก็บภาพที่ยอดหายใจเข้า เฉพาะตอนที่ตรงจังหวะและลึกเท่าเดิม',1],
  [result('pace'),'ดูผลที่ "ประวัติการฝึก"','',1]];
