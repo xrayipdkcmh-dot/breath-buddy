@@ -764,7 +764,7 @@ function paceCard(e){ // paced-breathing summary: score ring, breaths not imaged
   const mmss=x=>Math.floor(x/60)+':'+String(Math.round(x)%60).padStart(2,'0'),m=Math.max(1,e.tgtSec,e.realSec),d=e.realSec-e.tgtSec;
   const bar=(lab,v,c)=>`<i>${lab}</i><span class="bar"><s style="width:${(100*v/m).toFixed(1)}%;background:${c}"></s></span><b>${mmss(v)}</b>`;
   return `<div class="sumc"><div class="sring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" stroke="#fbe1ea"/><circle cx="50" cy="50" r="42" stroke="${col}" stroke-linecap="round" stroke-dasharray="${(C*p/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><b>${p}<small>%</small></b></div>
-  <div class="sumt"><strong>${t('effBrT')}</strong><span class="sbad ${e.capMiss?e.cls:'ok'}">${t('missN',{n:e.capMiss})}</span><div class="smini"><span>${t('gotN',{a:e.capOk,b:e.capOk+e.capMiss})}</span></div></div>
+  <div class="sumt"><strong>${t('effBrT')}</strong><span class="sbad ${e.capMiss?e.cls:'ok'}">${t('missN',{n:e.capMiss})}</span></div>
   <div class="ptiles"><span class="ptile"><i>${t('refS')}</i><b>${e.bRate}<small>${t('bpm')}</small></b></span><span class="ptile"><i>${t('avgS')}</i><b>${e.avgRate??'–'}<small>${t('bpm')}</small></b></span></div>
   <div class="ptime">${bar(t('tgtS'),e.tgtSec,'#f294b4')}${bar(t('realS'),e.realSec,'#7b3f61')}${Math.abs(d)>=1?`<em>${t(d>0?'extraT':'fastT',{t:mmss(Math.abs(d))})}</em>`:''}</div></div>`}
 function statsHTML(e){
