@@ -189,10 +189,22 @@ canvas{display:block;width:100%;height:120px}
 #live{font-size:15px;font-weight:600;padding:0 8px;height:44px;line-height:22px;overflow:hidden;color:var(--mute)}
 #live.ok,#live.bad{background:none}
 .del{align-self:flex-start;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;padding:0}
-@media (prefers-reduced-motion:reduce){.o1,.o2,.badge i{animation:none}}
+.foot{text-align:center;padding:18px 0 4px;border-top:1px solid var(--line);color:#c98aa3;font-size:12px;letter-spacing:.08em}
+#splash{position:fixed;inset:0;z-index:1000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sr{width:150px;height:150px;border-radius:50%;border:1.5px solid #f3b9cc;display:grid;place-items:center;animation:br 3s ease-in-out infinite}
+#splash .sr i{width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f7c3d5 60%,#f19ab9)}
+#splash h1{margin-top:28px;font-size:34px}
+#splash .by{position:absolute;bottom:calc(54px + env(safe-area-inset-bottom));text-align:center}
+#splash .by small{display:block;font-size:11px;color:#b9a0ab;letter-spacing:.2em}
+#splash .by b{display:block;margin-top:4px;font-size:15px;color:var(--mute);letter-spacing:.08em;font-weight:600}
+@media (prefers-reduced-motion:reduce){.o1,.o2,.badge i,#splash .sr{animation:none}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sr"><i></i></div><h1>Breath Buddy</h1><div class="by"><small>DESIGNED BY</small><b>Moddam KCMH</b></div></div>
+<script>(function(){var t0=Date.now(),sp=document.getElementById('splash');function hide(){if(!sp.parentNode)return;sp.classList.add('out');setTimeout(function(){sp.remove()},500)}
+sp.addEventListener('click',hide);window.addEventListener('load',function(){setTimeout(hide,Math.max(0,1500-(Date.now()-t0)))});setTimeout(hide,4000)})();</script>
 <div class="app">
 
 <section class="view on" id="home">
@@ -225,6 +237,7 @@ canvas{display:block;width:100%;height:120px}
     <div class="tog"><span data-t="machine"></span><span class="chips" id="machine"></span><button class="chip" id="test" data-t="test"></button></div>
     <p class="note" data-t="voiceNote" style="margin-top:6px"></p>
   </div>
+  <footer class="foot">&copy; 2026 Breath Buddy &middot; Moddam KCMH</footer>
 </section>
 
 <section class="view" id="hold">
