@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Breath Buddy · คู่มือวางมือถือบนหน้าท้อง (ตัวอย่าง)</title>
+<style>
+:root{--bg:#fff;--soft:#fdeef3;--pink:#e8588a;--rose:#c2185b;--ink:#3b2430;--mute:#8a6878;--line:#e9c9d6;--ok:#2e9e62}
+*{box-sizing:border-box;margin:0}
+body{background:#f6f1f3;color:var(--ink);font:16px/1.45 Anuphan,"Noto Sans Thai","Noto Sans",system-ui,sans-serif;padding:16px 12px 40px}
+.sheet{max-width:720px;margin:0 auto 28px;background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:22px 16px 18px}
+h1{font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:14px;margin:6px 0 16px}
+.tag{display:inline-block;background:var(--pink);color:#fff;font-weight:700;font-size:13px;border-radius:14px;padding:2px 12px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p{border:1.5px solid var(--ink);border-radius:16px;padding:10px 10px 12px;position:relative;display:flex;flex-direction:column}
+.p.w{grid-column:1/-1}
+.n{font-weight:800;font-size:22px;line-height:1}
+.p svg{width:100%;height:auto;display:block;margin:4px 0 6px}
+.c{font-size:14px;line-height:1.35;font-weight:600}
+.c small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;margin-top:2px}
+.parts{display:flex;justify-content:space-around;align-items:flex-end;text-align:center;font-size:12.5px}
+.parts b{display:block;font-size:13px}
+.parts svg{width:92px;margin:0 auto 4px}
+.note{max-width:720px;margin:0 auto 14px;font-size:14px;color:var(--mute);padding:0 4px}
+</style>
+</head>
+<body>
+<p class="note">ตัวอย่างคู่มือภาพ ยังไม่ได้ใส่ในแอพ ภาพนี้จะขึ้นเป็น Pop-up เมื่อเปิด "วางมือถือบนหน้าท้อง"</p>
+<div id="out"></div>
+<script>
+const INK='#3b2430',PINK='#e8588a',SOFT='#fdeef3',OK='#2e9e62';
+const S=(vb,body)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+// lying person, side view, head on the left; opts: phone, arrows (breathing), still (flat marks), bubble text
+function lying(o={}){
+  const B=o.big?62:70; // top of the belly
+  let g=`<rect x="10" y="126" width="300" height="12" rx="6" fill="${SOFT}"/>
+<ellipse cx="54" cy="118" rx="34" ry="9" fill="#fff"/>
+<path d="M76 92C96 86 116 82 132 80C146 ${B} 176 ${B} 192 80C212 86 250 90 286 94L286 124H76z" fill="#fff"/>
+<circle cx="56" cy="96" r="21" fill="#fff"/>
+<path d="M36 90c2-16 20-24 36-16" stroke-width="7"/>
+<path d="M62 92h8"/><path d="M68 104c-3 3-7 3-10 1"/>
+<path d="M280 94c2-14 16-16 16-2v32h-10" fill="#fff"/>
+<path d="M90 100c26 10 56 14 86 14"/><circle cx="180" cy="114" r="4.5" fill="#fff"/>`;
+  if(o.phone)g+=`<rect x="144" y="${B-12}" width="46" height="9" rx="3" fill="${INK}" stroke="none"/><path d="M149 ${B-13}h36" stroke="${PINK}" stroke-width="2.4"/>`;
+  if(o.arrows)g+=`<path d="M214 ${B-30}v-16m-7 7l7-7l7 7" stroke="${PINK}" stroke-width="3"/><path d="M214 ${B-22}v16m-7-7l7 7l7-7" stroke="${PINK}" stroke-width="3"/>`;
+  if(o.hand)g+=`<path d="M236 36l-40 22" stroke="${PINK}" stroke-width="2.4"/><circle cx="250" cy="30" r="15" stroke="${OK}"/><path d="M243 30l5 5l9-10" stroke="${OK}" stroke-width="2.8"/>`;
+  if(o.bubble)g+=`<path d="M86 12h${o.bw||120}a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10H118l-16 12l2-12h-18a10 10 0 0 1-10-10V22a10 10 0 0 1 10-10z" fill="#fff"/><text x="${86+(o.bw||120)/2}" y="37" font-size="16" font-weight="700" fill="${INK}" stroke="none" text-anchor="middle">${o.bubble}</text>`;
+  if(o.x2)g+=`<text x="300" y="36" font-size="28" font-weight="800" fill="${PINK}" stroke="none" text-anchor="end">×2</text>`;
+  return S('0 4 320 138',g);
+}
+// belly from above with the phone over the navel
+function topView(){
+  return S('0 0 320 150',`<path d="M60 20c40-8 160-8 200 0c10 30 10 80 0 110c-40 8-160 8-200 0c-10-30-10-80 0-110z" fill="${SOFT}"/>
+<path d="M60 20c-8-6-20-8-34-6M260 20c8-6 20-8 34-6M60 130c-8 6-20 8-34 6M260 130c8 6 20 8 34 6"/>
+<text x="38" y="80" font-size="15" fill="#8a6878" stroke="none" text-anchor="middle">หัว</text><text x="285" y="80" font-size="15" fill="#8a6878" stroke="none" text-anchor="middle">ขา</text>
+<rect x="134" y="44" width="52" height="92" rx="9" transform="rotate(-90 160 90)" fill="#fff"/>
+<rect x="141" y="52" width="38" height="76" rx="4" transform="rotate(-90 160 90)" fill="${SOFT}" stroke="${PINK}" stroke-width="1.6"/>
+<circle cx="160" cy="90" r="4" fill="${INK}" stroke="none"/>
+<path d="M160 90m-14 0a14 14 0 1 0 28 0a14 14 0 1 0-28 0" stroke="${PINK}" stroke-dasharray="3 4"/>
+<path d="M214 30l-36 46" stroke="${PINK}" stroke-width="2"/><text x="218" y="26" font-size="16" font-weight="700" fill="${PINK}" stroke="none">สะดือ</text>`)
+}
+function phoneAllow(){
+  return S('0 0 320 150',`<rect x="112" y="6" width="96" height="140" rx="14" fill="#fff"/><path d="M146 14h28"/>
+<rect x="120" y="40" width="80" height="62" rx="8" fill="${SOFT}"/>
+<path d="M130 54h60M130 64h44" stroke="#8a6878" stroke-width="2"/>
+<rect x="130" y="76" width="60" height="18" rx="9" fill="${PINK}" stroke="none"/><text x="160" y="89.5" font-size="11" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">อนุญาต</text>
+<path d="M196 104c6-4 12 0 12 6l2 20c0 8-6 14-14 14h-6c-6 0-10-4-12-8l-8-14c-2-4 4-8 8-4l4 4v-26c0-4 6-4 6 0v12" fill="#fff"/>
+<path d="M30 66h12l18-14v46l-18-14H30z" fill="#fff"/><path d="M70 64c6 6 6 18 0 24M80 56c11 11 11 29 0 40" stroke="${PINK}" stroke-width="2.6"/>
+<path d="M246 52c8 8 8 30 0 38M258 44c14 14 14 40 0 54" stroke="${PINK}" stroke-width="2.6"/>`)
+}
+function graph(kind){
+  let g=`<rect x="8" y="8" width="304" height="126" rx="12" fill="${SOFT}" stroke="none"/>`;
+  const W=(x0,x1,amp,y0,per)=>{let d='';for(let x=x0;x<=x1;x+=2)d+=(x===x0?'M':'L')+x+' '+(y0-amp*(.5-.5*Math.cos(2*Math.PI*(x-x0)/per))).toFixed(1);return d};
+  if(kind==='hold'){
+    g+=`<path d="M16 58h290" stroke="${PINK}" stroke-dasharray="6 5"/>
+<path d="${W(16,56,58,116,40)} L56 116 L60 116 C66 116 70 58 78 58 L140 58 C148 58 150 116 158 116 L168 116 C176 116 178 58 186 58 L248 58 C256 58 258 116 266 116 L306 116" stroke="${INK}" stroke-width="2.6"/>
+<rect x="80" y="24" width="58" height="104" rx="6" stroke="${OK}" stroke-width="2"/><rect x="188" y="24" width="58" height="104" rx="6" stroke="${OK}" stroke-width="2"/>
+<text x="109" y="44" font-size="11" font-weight="700" fill="${OK}" stroke="none" text-anchor="middle">รอบ 1</text><text x="217" y="44" font-size="11" font-weight="700" fill="${OK}" stroke="none" text-anchor="middle">รอบ 2</text>
+<text x="300" y="52" font-size="10" fill="${PINK}" stroke="none" text-anchor="end">ตำแหน่งเดิม</text>`}
+  else if(kind==='base'){
+    g+=`<path d="${W(16,306,62,112,58)}" stroke="${INK}" stroke-width="2.6"/>
+<path d="M45 30v-8M103 30v-8M161 30v-8M219 30v-8M277 30v-8" stroke="${PINK}"/><path d="M45 26h232" stroke="${PINK}" stroke-dasharray="3 4"/>
+<text x="160" y="22" font-size="11" font-weight="700" fill="${PINK}" stroke="none" text-anchor="middle">จังหวะของคุณ</text>
+<text x="160" y="130" font-size="11" fill="#8a6878" stroke="none" text-anchor="middle">20 วินาที</text>`}
+  else{
+    g+=`<rect x="12" y="40" width="296" height="16" fill="rgba(46,158,98,.18)" stroke="none"/>
+<path d="${W(16,190,64,112,58)}" stroke="${INK}" stroke-width="2.6"/>
+<path d="${(()=>{let d='';for(let x=190;x<=306;x+=2){const k=x<248?92:64;d+=(x===190?'M':'L')+x+' '+(112-k*(.5-.5*Math.cos(2*Math.PI*(x-190)/58))).toFixed(1)}return d})()}" stroke="${INK}" stroke-width="2.6"/>`;
+    for(const x of [45,103,161])g+=`<rect x="${x-10}" y="24" width="20" height="13" rx="3" fill="${OK}" stroke="none"/><circle cx="${x}" cy="30.5" r="4" fill="#fff" stroke="none"/>`;
+    g+=`<path d="M213 14l12 12M225 14l-12 12" stroke="#d03a2f" stroke-width="3"/><rect x="267" y="24" width="20" height="13" rx="3" fill="${OK}" stroke="none"/><circle cx="277" cy="30.5" r="4" fill="#fff" stroke="none"/>
+<text x="219" y="128" font-size="10.5" fill="#d03a2f" stroke="none" text-anchor="middle">ลึกเกินไป</text>`}
+  return S('0 0 320 142',g);
+}
+function result(kind){
+  const lines=kind==='hold'?['ประสิทธิภาพการกลั้นใจ 100%','• ความนิ่ง 100%','• จังหวะเดิม 100%','• จังหวะหยุดกลั้นใจ : หายใจออก']:['เก็บภาพได้ 48 ครั้ง ข้าม 3 ครั้ง','จังหวะ baseline 16 ครั้งต่อนาที'];
+  return S('0 0 640 150',`<rect x="40" y="10" width="120" height="132" rx="16" fill="#fff"/><path d="M84 20h32"/>
+<path d="M54 100c10-30 18-30 26 0s16 30 26 0s18-30 26 0" stroke="${PINK}" stroke-width="2.4"/><rect x="54" y="36" width="92" height="12" rx="6" fill="${SOFT}" stroke="none"/><rect x="54" y="54" width="60" height="8" rx="4" fill="${SOFT}" stroke="none"/>
+<path d="M180 76h36m-8-8l8 8l-8 8" stroke="${PINK}" stroke-width="2.6"/>
+<rect x="232" y="22" width="380" height="${kind==='hold'?110:76}" rx="14" fill="${SOFT}" stroke="none"/>
+${lines.map((l,i)=>`<text x="250" y="${52+i*24}" font-size="${i?15:17}" font-weight="${i?400:800}" fill="${INK}" stroke="none">${l}</text>`).join('')}`)
+}
+const parts=`<div class="p w"><div class="parts">
+<div>${S('0 0 100 90',`<rect x="30" y="6" width="40" height="78" rx="8" fill="#fff"/><path d="M44 12h12"/><rect x="35" y="20" width="30" height="54" rx="3" fill="${SOFT}" stroke="none"/>`)}<b>1x มือถือ</b>เปิดเสียง</div>
+<div>${S('0 0 140 90',`<rect x="6" y="58" width="128" height="14" rx="7" fill="${SOFT}"/><ellipse cx="34" cy="50" rx="24" ry="7" fill="#fff"/>`)}<b>ที่นอนราบ + หมอนเตี้ย</b>นอนหงายได้สบาย</div>
+<div>${S('0 0 100 90',`<circle cx="50" cy="44" r="30" fill="#fff"/><path d="M50 26v18l12 8"/>`)}<b>เวลา 3–6 นาที</b>ที่เงียบ</div>
+</div></div>`;
+const P=(n,svg,c,s,w)=>`<div class="p${w?' w':''}"><span class="n">${n}</span>${svg}<p class="c">${c}${s?`<small>${s}</small>`:''}</p></div>`;
+const common=[
+ [lying(),'นอนหงายบนที่นอนราบ','หนุนหมอนเตี้ย ตัวตรง'],
+ [topView(),'วางมือถือหงายจอ ไว้กลางท้อง','วางตรงสะดือ ให้เครื่องวางราบ'],
+ [lying({phone:1,hand:1}),'ปล่อยมือไว้ข้างตัว','ไม่ต้องจับมือถือ ให้ท้องพามือถือขยับเอง'],
+ [phoneAllow(),'เปิดเสียง ฟังเสียงบอก','ครั้งแรกกด "อนุญาต" ให้ใช้เซนเซอร์'],
+];
+const hold=[...common,
+ [lying({phone:1,bubble:'กลั้นใจนิ่ง',x2:1}),'ซ้อมกลั้นใจ 2 ครั้งก่อน','แอพจำตำแหน่งกลั้นของคุณไว้เป็นค่าอ้างอิง'],
+ [graph('hold'),'กลั้นนิ่ง ตำแหน่งเดิมทุกรอบ','หายใจลึกปกติ กลั้นจนได้ยินว่าหายใจได้ ไม่แอบผ่อนลม'],
+ [result('hold'),'ดูผลแต่ละรอบที่ "ประวัติการฝึก"','',1]];
+const pace=[...common,
+ [lying({phone:1,arrows:1,x2:1,big:1}),'หายใจเข้า-ออกตามเสียง 2 ครั้ง','ลึกปกติ ไม่ต้องหายใจลึก'],
+ [graph('base'),'หายใจปกติ 20 วินาที','แอพจำจังหวะและความลึกของคุณ'],
+ [graph('trig'),'หายใจแบบเดิมต่อไป','แอพเก็บภาพที่ยอดหายใจเข้า เฉพาะตอนที่ตรงจังหวะและลึกเท่าเดิม',1],
+ [result('pace'),'ดูผลที่ "ประวัติการฝึก"','',1]];
+const sheet=(tag,title,steps)=>`<div class="sheet"><span class="tag">${tag}</span><h1>${title}</h1><p class="sub">ทำตามทีละขั้น ก่อนกดเริ่มฝึก</p><div class="grid">${parts}${steps.map((s,i)=>P(i+1,...s)).join('')}</div></div>`;
+document.getElementById('out').innerHTML=sheet('ฝึกกลั้นใจ','วิธีซ้อมกลั้นใจ<br>แบบวางมือถือบนหน้าท้อง',hold)+sheet('หายใจตามจังหวะ','วิธีซ้อมหายใจตามจังหวะ<br>แบบวางมือถือบนหน้าท้อง',pace);
+</script>
+</body>
+</html>
