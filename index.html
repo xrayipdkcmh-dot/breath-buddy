@@ -767,9 +767,10 @@ function drawRev(a,L){
   const BG={ok:'rgba(40,170,95,.24)',mid:'rgba(240,170,0,.28)',bad:'rgba(220,50,40,.22)'};
   a.holds.forEach(h=>{g.fillStyle=BG[h.c];g.fillRect(X(h.t0),4,h.dur*pps,H-pad-6)});
   const tg=L.find(x=>x.trig);if(tg&&tg.pk!=null){const w=tg.win??PKW,ya=Y(.55+.8*(tg.pk+w)),yb=Y(.55+.8*(tg.pk-w));g.fillStyle='rgba(40,170,95,.16)';g.fillRect(X(tg.t0),ya,Math.max(0,end-tg.t0)*pps,yb-ya)}
-  const marks=()=>{if(!tg)return;for(const c of tg.caps||[]){const z=c.z??tg.pk??.5,cy=Y(Math.max(y0+.1,Math.min(y1-.1,.55+.8*z))),a=X(c.t-.35),b=X(c.t+.35);g.lineWidth=1.5;
-    if(c.ok){g.fillStyle='rgba(194,24,91,.12)';g.strokeStyle='#c2185b';g.fillRect(a,cy-12,b-a,24);g.strokeRect(a,cy-12,b-a,24)}
-    else{g.strokeStyle='rgba(138,104,120,.85)';const cx=(a+b)/2,r=5;g.beginPath();g.moveTo(cx-r,cy-r-9);g.lineTo(cx+r,cy+r-9);g.moveTo(cx+r,cy-r-9);g.lineTo(cx-r,cy+r-9);g.stroke()}}};
+  // every breath top during imaging gets an accepted-window box: green = image taken, red = not imaged
+  const marks=()=>{if(!tg)return;const pk=tg.pk??.5,w=tg.win??PKW,ya=Y(Math.min(y1,.55+.8*(pk+w))),yb=Y(Math.max(y0,.55+.8*(pk-w)));
+    for(const c of tg.caps||[]){const a=X(c.t-.35),b=X(c.t+.35);g.lineWidth=2;
+      g.fillStyle=c.ok?'rgba(46,158,98,.18)':'rgba(208,58,47,.14)';g.strokeStyle=c.ok?'#2e9e62':'#d03a2f';g.fillRect(a,ya,b-a,yb-ya);g.strokeRect(a,ya,b-a,yb-ya)}};
   g.fillStyle='#8a6878';g.font='12px Anuphan, sans-serif';g.textBaseline='bottom';
   for(let x=0;x<=end;x+=10){g.fillRect(X(x),H-pad,1,5);g.fillText(Math.floor(x/60)+':'+String(x%60).padStart(2,'0'),X(x)+3,H-2)}
   g.setLineDash([5,5]);g.strokeStyle='#f294b4';g.lineWidth=2;g.beginPath();
