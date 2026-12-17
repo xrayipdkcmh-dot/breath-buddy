@@ -146,6 +146,7 @@ canvas{display:block;width:100%;height:120px}
 .schip b{font-size:16px}
 .rc{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;align-self:flex-start}
 .gbtn{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--rose);display:grid;place-items:center}
+.gbtn.on{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 2px 8px rgba(232,88,138,.45)}
 .pill{flex:none;padding:4px 12px;border-radius:14px;font-size:14px;font-weight:600}
 .stats{display:grid;gap:8px;width:100%}
 .stat{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--soft);text-align:start}
@@ -777,7 +778,10 @@ function revShow(e,d,a,fresh){
 // graph icon on a round: scroll the graph to that hold and mark it
 let revA=null;
 $('#rHolds').addEventListener('click',e=>{const b=e.target.closest('.gbtn');if(!b||!revA)return;const r=+b.dataset.r,h=revA[0].holds.find(x=>x.round===r);if(!h)return;
-  drawRev(revA[0],revA[1],r);const sc=$('#rcv').parentElement,cx=12+(h.t0+h.dur/2)*16;sc.scrollTo({left:Math.max(0,cx-sc.clientWidth/2),behavior:'smooth'});sc.scrollIntoView({behavior:'smooth',block:'center'})});
+  document.querySelectorAll('#rHolds .gbtn').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+  drawRev(revA[0],revA[1],r);const sc=$('#rcv').parentElement,cx=12+(h.t0+h.dur/2)*16,L=Math.max(0,cx-sc.clientWidth/2);
+  sc.scrollIntoView({behavior:'smooth',block:'center'});
+  try{sc.scrollTo({left:L,behavior:'smooth'})}catch(x){}setTimeout(()=>{if(Math.abs(sc.scrollLeft-Math.min(L,sc.scrollWidth-sc.clientWidth))>4)sc.scrollLeft=L},700)});
 // result of the session just finished: kept here until the user taps Save; leaving without saving asks first
 let pending=null;
 function syncSave(){document.querySelectorAll('.saveBtn').forEach(b=>{b.hidden=!pending;b.disabled=!!pending?.saved;b.textContent=t(pending?.saved?'savedL':'saveL')})}
