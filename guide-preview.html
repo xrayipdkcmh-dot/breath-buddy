@@ -36,13 +36,13 @@ const S=(vb,body)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" fill
 function lying(o={}){
   const B=o.big?62:70; // top of the belly
   let g=`<rect x="10" y="126" width="300" height="12" rx="6" fill="${SOFT}"/>
-<ellipse cx="54" cy="118" rx="34" ry="9" fill="#fff"/>
-<path d="M76 92C96 86 116 82 132 80C146 ${B} 176 ${B} 192 80C212 86 250 90 286 94L286 124H76z" fill="#fff"/>
-<circle cx="56" cy="96" r="21" fill="#fff"/>
-<path d="M36 90c2-16 20-24 36-16" stroke-width="7"/>
-<path d="M62 92h8"/><path d="M68 104c-3 3-7 3-10 1"/>
+<path d="M14 118c0-10 18-14 40-14s44 4 44 14s-22 8-44 8s-40 0-40-8z" fill="#fff"/>
+<path d="M66 92L84 90C104 87 118 85 132 84C146 ${B} 176 ${B} 192 84C212 88 250 92 284 94L284 124H84C76 124 70 118 66 110z" fill="#fff"/>
+<path d="M36 112C28 106 26 92 32 82C38 72 50 68 60 70C64 66 68 66 69 70L70 74C74 76 76 80 75 85C78 88 78 92 74 94L72 100C70 108 64 114 56 116C48 117 41 116 36 112z" fill="#fff"/>
+<path d="M36 112C28 106 26 92 32 82C38 72 50 68 58 70C50 74 44 82 42 92C40 100 40 108 36 112z" fill="${INK}" stroke-width="1.5"/>
+<path d="M58 80c2 1.5 5 1.5 7 0" stroke-width="2"/>
 <path d="M280 94c2-14 16-16 16-2v32h-10" fill="#fff"/>
-<path d="M90 100c26 10 56 14 86 14"/><circle cx="180" cy="114" r="4.5" fill="#fff"/>`;
+<path d="M92 100c26 10 56 14 86 14"/><circle cx="182" cy="114" r="4.5" fill="#fff"/>`;
   if(o.phone)g+=`<rect x="144" y="${B-12}" width="46" height="9" rx="3" fill="${INK}" stroke="none"/><path d="M149 ${B-13}h36" stroke="${PINK}" stroke-width="2.4"/>`;
   if(o.arrows)g+=`<path d="M214 ${B-30}v-16m-7 7l7-7l7 7" stroke="${PINK}" stroke-width="3"/><path d="M214 ${B-22}v16m-7-7l7 7l7-7" stroke="${PINK}" stroke-width="3"/>`;
   if(o.hand)g+=`<path d="M236 36l-40 22" stroke="${PINK}" stroke-width="2.4"/><circle cx="250" cy="30" r="15" stroke="${OK}"/><path d="M243 30l5 5l9-10" stroke="${OK}" stroke-width="2.8"/>`;
