@@ -212,6 +212,9 @@ canvas{display:block;width:100%;height:120px}
 #snd[aria-pressed=false]{color:var(--mute)}
 #machine.dim .chip{opacity:.45}
 #test:disabled{opacity:.35;cursor:default}
+#test{position:relative}
+#test.play::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 35%,var(--pink) 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));animation:rspin .9s linear infinite}
+#test.play{border-color:transparent}
 html.dark{color-scheme:dark;--bg:#1b1317;--soft:#2a1d24;--soft2:#3a2832;--pink:#e8588a;--rose:#f483ab;--ink:#f6e9ef;--mute:#b996a6;--line:#46323d;--meas:#f7d3e2}
 .dark .guide .gin{color-scheme:light;--bg:#fff;--soft:#fdeef3;--soft2:#fbe1ea;--rose:#c2185b;--ink:#3b2430;--mute:#8a6878;--line:#f3d3df;color:var(--ink)}
 .dark .o1,.dark .bub{background:radial-gradient(circle at 40% 35%,#6e3550,#4a2436 58%,#3a1c2b)}
@@ -1103,9 +1106,10 @@ function end(finished){
     $('#again').dataset.k=k;show('done')}
 }
 themeC();$('#night').onclick=()=>{const d=document.documentElement.classList.toggle('dark');store.set('dark',d);themeC();if(typeof renderHist==='function'&&$('#hist').classList.contains('on'))renderHist()};
-function sndUI(){const on=S.machine!=='off',b=$('#snd');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',t('machine'));$('#machine').classList.toggle('dim',!on);$('#test').disabled=!on}
+function sndUI(){const on=S.machine!=='off',b=$('#snd');if(!on&&testT)testEnd();b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',t('machine'));$('#machine').classList.toggle('dim',!on);$('#test').disabled=!on}
 $('#snd').onclick=()=>{S.machine=S.machine==='off'?'mri':'off';save();render()};
-$('#test').onclick=()=>{audio();if(S.machine==='off')return;scanStart(2.5);setTimeout(()=>{if(!run)scanStop()},2600)};
+var testT=0;function testEnd(){clearTimeout(testT);testT=0;$('#test').classList.remove('play');if(!run)scanStop()}
+$('#test').onclick=()=>{if(testT)return testEnd();audio();if(S.machine==='off')return;scanStart(2.5);$('#test').classList.add('play');testT=setTimeout(testEnd,2600)};
 $('#seeRev').onclick=()=>{if(pending)revShow(pending.ent,pending.d,pending.a,true)};
 $('#goHold').onclick=()=>start('hold');
 $('#goPace').onclick=()=>start('pace');
